@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monitor de precios de componentes de PC</title>
+<meta name="claude:search" content="Tabla para vigilar precios de componentes de PC (procesadores, tarjetas gráficas, memoria RAM, discos SSD, placas madre y fuentes). Los precios base están en dólares y se pueden convertir a pesos dominicanos, euros, libras y otras monedas. Cada precio es editable y muestra la variación frente al anterior.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ef;--panel:#fbfdfc;--ink:#14231f;--mute:#5a6b65;--line:#cfdad5;--accent:#0f5c4a;--accent-ink:#fff;--copper:#b0681f;--up:#b3382c;--down:#1b7f4b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1714;--panel:#15231e;--ink:#e3ede8;--mute:#93a79f;--line:#27403a;--accent:#4fc3a1;--accent-ink:#06231a;--copper:#e0a15a;--up:#ef8a7e;--down:#62d29a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1714;--panel:#15231e;--ink:#e3ede8;--mute:#93a79f;--line:#27403a;--accent:#4fc3a1;--accent-ink:#06231a;--copper:#e0a15a;--up:#ef8a7e;--down:#62d29a;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 48px}
+h1{font:800 clamp(28px,6vw,46px)/1.05 "Bricolage Grotesque",Figtree,sans-serif;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 22px;max-width:60ch}
+.cur{display:flex;flex-wrap:wrap;gap:14px;align-items:end;background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.cur label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.cur select{font:600 20px Figtree,sans-serif;padding:8px 12px;border-radius:10px;border:0;min-width:230px;background:var(--panel);color:var(--ink)}
+.cur .rate{font:600 clamp(20px,4vw,28px) "Bricolage Grotesque",Figtree,sans-serif;margin-left:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar input[type=search]{flex:1 1 180px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+.chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px Figtree,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:9px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td.n{text-align:right}th.n{text-align:right}
+.name{font-weight:600}.cat{color:var(--mute);font-size:13px}
+.usd{width:96px;text-align:right;font:600 16px Figtree,sans-serif;padding:5px 7px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--ink)}
+.usd:hover,.usd:focus{border-color:var(--line);background:var(--bg)}
+.conv{font-weight:600;color:var(--accent)}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--mute)}
+details{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600}
+.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.rates label{font-size:13px;color:var(--mute);display:block}
+.rates input{width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.note{color:var(--mute);font-size:14px;margin-top:16px;max-width:70ch}
+.reset{margin-top:12px;padding:7px 13px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px Figtree,sans-serif;cursor:pointer}
+.empty{padding:22px;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Precios de componentes de PC</h1>
+<p class="sub">Vigila lo que cuestan procesadores, gráficas, RAM, discos, placas y fuentes. Los precios base están en dólares y puedes verlos en la moneda que prefieras.</p>
+
+<section class="cur">
+<div><label for="cur">Ver precios en</label><select id="cur"></select></div>
+<div class="rate" id="rate" aria-live="polite"></div>
+</section>
+
+<div class="bar" id="chips" role="group" aria-label="Filtrar por categoría"></div>
+<div class="bar"><input type="search" id="q" placeholder="Buscar componente" aria-label="Buscar componente"></div>
+
+<div class="wrap"><table>
+<thead><tr><th>Componente</th><th class="n">Precio en USD</th><th class="n" id="hconv">Precio convertido</th><th class="n">Cambio</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+
+<details>
+<summary>Tasas de cambio (1 USD equivale a…)</summary>
+<div class="rates" id="rates"></div>
+<button class="reset" id="reset" type="button">Restablecer todo</button>
+</details>
+
+<p class="note">Esta página no consulta tiendas en línea. Los precios y las tasas son valores de referencia: toca cualquier precio en USD para ponerle el que ves en tu tienda, y la página guarda el anterior para mostrarte si subió o bajó. Verde significa que bajó de precio. Tus cambios se guardan en este navegador.</p>
+</main>
+
+<script>
+var K="pc-precios-v1";
+var CUR=[["USD","Dólar estadounidense",1],["DOP","Peso dominicano",60],["EUR","Euro",0.92],["GBP","Libra esterlina",0.79],["MXN","Peso mexicano",18.5],["COP","Peso colombiano",4100],["ARS","Peso argentino",1400],["CLP","Peso chileno",940],["BRL","Real brasileño",5.5],["PEN","Sol peruano",3.7],["CAD","Dólar canadiense",1.37],["JPY","Yen japonés",150],["CNY","Yuan chino",7.2],["INR","Rupia india",84]];
+var DEF=[
+["Procesadores","AMD Ryzen 5 7600",190],["Procesadores","AMD Ryzen 7 7800X3D",400],["Procesadores","AMD Ryzen 9 9950X",550],["Procesadores","Intel Core i5-14600K",290],["Procesadores","Intel Core i7-14700K",380],
+["Gráficas","NVIDIA RTX 4060 8 GB",300],["Gráficas","NVIDIA RTX 4070 Super 12 GB",600],["Gráficas","NVIDIA RTX 5070 12 GB",550],["Gráficas","NVIDIA RTX 5080 16 GB",1000],["Gráficas","AMD RX 7800 XT 16 GB",480],
+["Memoria RAM","16 GB DDR4 3200 MHz",35],["Memoria RAM","32 GB DDR5 6000 MHz",110],["Memoria RAM","64 GB DDR5 6000 MHz",210],
+["Discos SSD","1 TB NVMe Gen4",70],["Discos SSD","2 TB NVMe Gen4",130],["Discos SSD","4 TB NVMe Gen4",280],
+["Placas madre","B650 ATX (AM5)",170],["Placas madre","B760 ATX (LGA1700)",130],["Placas madre","X870 ATX (AM5)",280],
+["Fuentes","650 W 80+ Gold",85],["Fuentes","850 W 80+ Gold",130]];
+var state=load(), cat="Todas", term="";
+function fresh(){var r={};CUR.forEach(function(c){r[c[0]]=c[2]});return{cur:"USD",rates:r,items:DEF.map(function(d){return{price:d[2],prev:null,upd:null}})}}
+function load(){try{var s=JSON.parse(localStorage.getItem(K));if(s&&s.items&&s.items.length===DEF.length&&s.rates)return s}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}}
+function fmt(v,c){var z=["JPY","CLP","COP","ARS"].indexOf(c)>-1;try{return new Intl.NumberFormat("es",{style:"currency",currency:c,maximumFractionDigits:z?0:2,minimumFractionDigits:z?0:2}).format(v)}catch(e){return v.toFixed(2)+" "+c}}
+var $=function(i){return document.getElementById(i)};
+function drawStatic(){
+ $("cur").innerHTML=CUR.map(function(c){return '<option value="'+c[0]+'">'+c[0]+" – "+c[1]+"</option>"}).join("");
+ $("cur").value=state.cur;
+ var cats=["Todas"].concat(DEF.map(function(d){return d[0]}).filter(function(v,i,a){return a.indexOf(v)===i}));
+ $("chips").innerHTML=cats.map(function(c){return '<button class="chip" type="button" data-c="'+c+'" aria-pressed="'+(c===cat)+'">'+c+"</button>"}).join("");
+ $("rates").innerHTML=CUR.filter(function(c){return c[0]!=="USD"}).map(function(c){return '<div><label for="r'+c[0]+'">'+c[0]+'</label><input id="r'+c[0]+'" type="number" min="0" step="any" data-r="'+c[0]+'" value="'+state.rates[c[0]]+'"></div>'}).join("");
+}
+function draw(){
+ var c=state.cur,rate=state.rates[c]||1;
+ $("rate").textContent="1 USD = "+(c==="USD"?"1 USD":new Intl.NumberFormat("es",{maximumFractionDigits:4}).format(rate)+" "+c);
+ $("hconv").textContent="Precio en "+c;
+ var html="";
+ DEF.forEach(function(d,i){
+  if(cat!=="Todas"&&d[0]!==cat)return;
+  if(term&&d[1].toLowerCase().indexOf(term)<0)return;
+  var it=state.items[i],ch='<span class="flat" title="Aún sin cambios">—</span>';
+  if(it.prev!==null){var p=(it.price-it.prev)/it.prev*100;
+   ch=p===0?'<span class="flat">0%</span>':'<span class="'+(p>0?"up":"down")+'" title="Antes: US$ '+it.prev+(it.upd?" · actualizado "+it.upd:"")+'">'+(p>0?"▲ +":"▼ ")+p.toFixed(1)+"%</span>"}
+  html+='<tr><td><div class="name">'+d[1]+'</div><div class="cat">'+d[0]+'</div></td><td class="n"><input class="usd" type="number" min="0" step="0.01" value="'+it.price+'" data-i="'+i+'" aria-label="Precio en dólares de '+d[1]+'"></td><td class="n conv">'+fmt(it.price*rate,c)+'</td><td class="n">'+ch+"</td></tr>";
+ });
+ $("rows").innerHTML=html||'<tr><td colspan="4" class="empty">Ningún componente coincide con la búsqueda.</td></tr>';
+}
+$("cur").addEventListener("change",function(e){state.cur=e.target.value;save();draw()});
+$("q").addEventListener("input",function(e){term=e.target.value.trim().toLowerCase();draw()});
+$("chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;cat=b.dataset.c;[].forEach.call($("chips").children,function(x){x.setAttribute("aria-pressed",x.dataset.c===cat)});draw()});
+$("rows").addEventListener("change",function(e){var t=e.target;if(t.dataset.i===undefined)return;var v=parseFloat(t.value),it=state.items[+t.dataset.i];
+ if(!(v>0)||v===it.price){t.value=it.price;return}
+ it.prev=it.price;it.price=v;it.upd=new Date().toLocaleDateString("es");save();draw()});
+$("rates").addEventListener("change",function(e){var t=e.target,v=parseFloat(t.value);if(!t.dataset.r)return;if(!(v>0)){t.value=state.rates[t.dataset.r];return}state.rates[t.dataset.r]=v;save();draw()});
+var armed=false,tm;
+$("reset").addEventListener("click",function(){var b=$("reset");
+ if(!armed){armed=true;b.textContent="¿Seguro? Toca otra vez para borrar tus cambios";tm=setTimeout(function(){armed=false;b.textContent="Restablecer todo"},4000);return}
+ clearTimeout(tm);armed=false;b.textContent="Restablecer todo";state=fresh();save();drawStatic();draw()});
+drawStatic();draw();
+</script>
+</body>
+</html>
